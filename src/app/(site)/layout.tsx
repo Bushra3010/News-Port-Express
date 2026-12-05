@@ -36,6 +36,9 @@ export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0b2e8a" }, { media: "(prefers-color-scheme: dark)", color: "#0b1222" }],
 };
 
+// Google AdSense publisher ID. public/ads.txt must carry the same ID.
+const ADSENSE_CLIENT = "ca-pub-3558180091805866";
+
 // Applies the saved light/dark choice before first paint.
 const themeScript = `try{var t=localStorage.getItem("np-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
@@ -71,6 +74,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <html lang="hi" className={`${mukta.variable} ${poppins.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+        <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />
         <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
         <JsonLd data={[
           { "@context": "https://schema.org", "@type": "NewsMediaOrganization", "@id": `${url}/#org`, name: site.name, url, logo: { "@type": "ImageObject", url: `${url}/logo-np.jpg`, width: 640, height: 296 },
