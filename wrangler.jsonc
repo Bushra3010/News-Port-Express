@@ -23,9 +23,9 @@
   // EMAXCONNSESSION and readers see 500s.
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "e7ff88241604427b8b9e62448e9a2194" }],
   "vars": {
-    // The live origin. Change this when a custom domain is attached: it drives
-    // canonical URLs, sitemaps, Open Graph tags and the secure session cookie.
-    "SITE_URL": "https://newsport-express.newsport-express.workers.dev",
+    // The live origin (the custom domain attached to this Worker). It drives
+    // share links, canonical URLs, sitemaps, Open Graph tags and the session cookie.
+    "SITE_URL": "https://newsportexpress.in",
     "SITE_NAME": "NewsPort Express",
     "SUPABASE_MEDIA_BUCKET": "media",
     // Not a secret: the project URL is public in any Supabase client.

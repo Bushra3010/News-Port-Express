@@ -71,7 +71,7 @@ jobs:
       - name: Check the site answers
         if: steps.token.outputs.present == 'true'
         run: |
-          url="https://newsport-express.newsport-express.workers.dev/robots.txt"
+          url="https://newsportexpress.in/robots.txt"
           for i in 1 2 3 4 5; do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$url" || true)
             echo "attempt $i: HTTP $code"
