@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="auth">
       <div className="box">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-np.jpg" alt="NewsPort Express" width={640} height={296} />
+        <img src="/logo-np.jpg" alt="NewsPort Express" width={640} height={221} />
         <h1>Admin Panel Sign In</h1>
         <LoginForm next={next ?? ""} />
       </div>

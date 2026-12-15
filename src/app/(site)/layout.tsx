@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: site.description,
     applicationName: site.name,
     alternates: { canonical: "/" },
-    openGraph: { type: "website", siteName: site.name, locale: "hi_IN", images: [{ url: "/logo-np.jpg", width: 640, height: 296 }] },
+    openGraph: { type: "website", siteName: site.name, locale: "hi_IN", images: [{ url: "/logo-np.jpg", width: 640, height: 221 }] },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
     verification: site.googleSiteVerification ? { google: site.googleSiteVerification } : undefined,
@@ -78,7 +78,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />
         <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
         <JsonLd data={[
-          { "@context": "https://schema.org", "@type": "NewsMediaOrganization", "@id": `${url}/#org`, name: site.name, url, logo: { "@type": "ImageObject", url: `${url}/logo-np.jpg`, width: 640, height: 296 },
+          { "@context": "https://schema.org", "@type": "NewsMediaOrganization", "@id": `${url}/#org`, name: site.name, url, logo: { "@type": "ImageObject", url: `${url}/logo-np.jpg`, width: 640, height: 221 },
             sameAs: Object.values(site.social).filter(Boolean), ...(site.contactEmail ? { email: site.contactEmail } : {}),
             ...(pages.some((p) => p.slug === "editorial-policy") ? { publishingPrinciples: `${url}/page/editorial-policy` } : {}) },
           { "@context": "https://schema.org", "@type": "WebSite", "@id": `${url}/#website`, name: site.name, url, inLanguage: "hi-IN", publisher: { "@id": `${url}/#org` },
@@ -102,7 +102,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link className="logo" href="/" aria-label={`${site.name} होम`}>
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-np.jpg" alt={site.name} width={640} height={296} fetchPriority="high" />
+                <img src="/logo-np.jpg" alt={site.name} width={640} height={221} fetchPriority="high" />
                 <div className="tag">{site.tagline}</div>
               </div>
             </Link>
@@ -150,7 +150,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div className="wrap">
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-np.jpg" alt={site.name} width={640} height={296} loading="lazy" style={{ width: 180, height: "auto", borderRadius: 8, background: "#fff", padding: 6 }} />
+              <img src="/logo-np.jpg" alt={site.name} width={640} height={221} loading="lazy" style={{ width: 180, height: "auto", borderRadius: 8, background: "#fff", padding: 6 }} />
               <p>{site.description}</p>
               {site.address || site.phone || site.contactEmail ? (
                 <p style={{ fontSize: 13 }}>{[site.address, site.phone, site.contactEmail].filter(Boolean).join(" · ")}</p>
@@ -169,7 +169,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div className="dhead">
             <div className="logo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-np.jpg" alt={site.name} width={640} height={296} loading="lazy" style={{ height: 44, width: "auto" }} />
+              <img src="/logo-np.jpg" alt={site.name} width={640} height={221} loading="lazy" style={{ height: 44, width: "auto" }} />
             </div>
             <button className="icon-btn" data-close-drawer aria-label="मेनू बंद करें">✕</button>
           </div>

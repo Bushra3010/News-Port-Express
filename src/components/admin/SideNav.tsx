@@ -32,7 +32,7 @@ export default function SideNav({
       <aside className={`side${open ? " open" : ""}`}>
         <div className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-np.jpg" alt="NewsPort Express" width={640} height={296} />
+          <img src="/logo-np.jpg" alt="NewsPort Express" width={640} height={221} />
           <small>Admin Panel</small>
         </div>
         <nav aria-label="Admin">
