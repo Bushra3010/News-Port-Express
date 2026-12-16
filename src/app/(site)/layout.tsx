@@ -39,8 +39,8 @@ export const viewport: Viewport = {
 // Google AdSense publisher ID. public/ads.txt must carry the same ID.
 const ADSENSE_CLIENT = "ca-pub-3558180091805866";
 
-// Applies the saved light/dark choice before first paint.
-const themeScript = `try{var t=localStorage.getItem("np-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
+// Applies the saved light/dark choice and article text size before first paint.
+const themeScript = `try{var d=document.documentElement,t=localStorage.getItem("np-theme"),f=localStorage.getItem("np-fs");if(t==="dark"||t==="light")d.dataset.theme=t;if(f==="s"||f==="l"||f==="xl")d.dataset.fs=f}catch(e){}`;
 
 const Icon = {
   menu: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" /></svg>,
@@ -183,6 +183,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             </div></div>
           ) : null}
           <div className="dsec"><h5>और भी</h5><div className="dlinks">
+            <Link href="/profile">मेरी प्रोफाइल / लॉगिन</Link>
             {site.epaperUrl ? <a href={site.epaperUrl} target="_blank" rel="noopener">ई-पेपर</a> : null}
             {site.appUrl ? <a href={site.appUrl} target="_blank" rel="noopener">ऐप डाउनलोड</a> : null}
             {pages.slice(0, 2).map((p) => <Link key={p.slug} href={`/page/${p.slug}`}>{p.title}</Link>)}
@@ -196,6 +197,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <Link href="/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>ताज़ा</Link>
           <Link href="/videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m10 9 5 3-5 3z" fill="currentColor" /></svg>वीडियो</Link>
           <Link href="/my-city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="9.5" r="2.5" fill="currentColor" /></svg>मेरा शहर</Link>
+          <Link href="/profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>प्रोफाइल</Link>
           <button data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>मेनू</button>
         </nav>
 

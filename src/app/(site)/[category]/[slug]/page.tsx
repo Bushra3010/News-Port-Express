@@ -7,7 +7,11 @@ import { ShareButtons, ViewBeacon } from "@/components/site/Widgets";
 import { countArticles, getArticleBySlug, getCategoryBySlug, listArticles, mediaUrl, related, trending, type FullArticle } from "@/lib/news";
 import { getCurrentUser } from "@/lib/auth";
 import { canView } from "@/lib/permissions";
-import { siteUrl } from "@/lib/db";
+import { and, eq } from "drizzle-orm";
+import { getDb, siteUrl } from "@/lib/db";
+import { readerSaves } from "@/lib/schema";
+import { getCurrentReader } from "@/lib/reader";
+import { SaveButton } from "@/components/site/ProfileForms";
 import { getSettings } from "@/lib/settings";
 import { hiDateTime, readingMinutes, stripHtml, videoEmbedUrl } from "@/lib/util";
 import { pageNum } from "@/lib/page";
@@ -97,7 +101,10 @@ export default async function Page(p: P) {
   if (!preview && r.catSlug !== (art.categorySlug || "news")) permanentRedirect(canonicalPath(art));
   const { a } = art;
   const url = siteUrl();
-  const [rel, trend, { site }] = await Promise.all([related(a, 6), trending(6), getSettings()]);
+  const [rel, trend, { site }, reader] = await Promise.all([related(a, 6), trending(6), getSettings(), preview ? null : getCurrentReader()]);
+  const isSaved = reader
+    ? !!(await getDb().select({ id: readerSaves.articleId }).from(readerSaves).where(and(eq(readerSaves.readerId, reader.id), eq(readerSaves.articleId, a.id))).limit(1))[0]
+    : false;
   const fullUrl = `${url}${canonicalPath(art)}`;
   const hero = mediaUrl(art.imageKey);
   const embed = videoEmbedUrl(a.videoUrl);
@@ -154,6 +161,7 @@ export default async function Page(p: P) {
             <span>{readingMinutes(a.content)} मिनट में पढ़ें</span>
           </div>
           <ShareButtons url={fullUrl} title={a.title} />
+          {preview ? null : <SaveButton articleId={a.id} initial={isSaved} loggedIn={!!reader} next={canonicalPath(art)} />}
 
           {embed ? (
             <div className="video-frame"><iframe src={embed} title={a.title} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div>
@@ -183,6 +191,7 @@ export default async function Page(p: P) {
 
           {art.tags.length ? <div className="tags">{art.tags.map((t) => <Link key={t.slug} href={`/tag/${encodeURIComponent(t.slug)}`}>#{t.name}</Link>)}</div> : null}
           <ShareButtons url={fullUrl} title={a.title} />
+          {preview ? null : <SaveButton articleId={a.id} initial={isSaved} loggedIn={!!reader} next={canonicalPath(art)} />}
 
           {rel.length ? (
             <section className="related">

@@ -295,3 +295,11 @@ export async function recordView(articleId: number) {
     await tx.update(articles).set({ viewCount: sql`${articles.viewCount} + 1` }).where(eq(articles.id, articleId));
   });
 }
+
+/** Public stories by id, in the order given (used for a reader's saved list). */
+export async function articlesByIds(ids: number[]): Promise<Card[]> {
+  if (!ids.length) return [];
+  const rows = await baseSelect().where(and(publicWhere(), inArray(articles.id, ids)));
+  const byId = new Map<number, Card>(rows.map((r) => [r.id, r]));
+  return ids.map((id) => byId.get(id)).filter((r): r is Card => !!r);
+}

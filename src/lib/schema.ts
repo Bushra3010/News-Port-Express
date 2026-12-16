@@ -357,3 +357,49 @@ export const pollVotes = pgTable(
   },
   (t) => [primaryKey({ columns: [t.pollId, t.optionIndex] })],
 );
+
+/* ───────────── Readers (public site accounts) ───────────── */
+
+// Readers sign up on the website with a mobile number and password. They are
+// separate from admin `users`: they never reach the admin panel, and every
+// sign-up shows up in the admin panel as a lead.
+export const readers = pgTable(
+  "readers",
+  {
+    id: serial("id").primaryKey(),
+    phone: text("phone").notNull(), // 10-digit Indian mobile number, digits only
+    name: text("name"),
+    passwordHash: text("password_hash").notNull(),
+    stateId: integer("state_id").references(() => states.id, { onDelete: "set null" }),
+    cityId: integer("city_id").references(() => cities.id, { onDelete: "set null" }),
+    topics: text("topics").notNull().default("[]"), // JSON array of category ids
+    notify: text("notify").notNull().default("{}"), // JSON: { breaking, city, topics }
+    isActive: boolean("is_active").notNull().default(true),
+    signupIp: text("signup_ip"),
+    lastLoginAt: ms("last_login_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("readers_phone_uq").on(t.phone), index("readers_created_idx").on(t.createdAt)],
+);
+
+export const readerSessions = pgTable(
+  "reader_sessions",
+  {
+    id: text("id").primaryKey(), // SHA-256 of the cookie token
+    readerId: integer("reader_id").notNull().references(() => readers.id, { onDelete: "cascade" }),
+    expiresAt: ms("expires_at").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reader_sessions_reader_idx").on(t.readerId)],
+);
+
+export const readerSaves = pgTable(
+  "reader_saves",
+  {
+    readerId: integer("reader_id").notNull().references(() => readers.id, { onDelete: "cascade" }),
+    articleId: integer("article_id").notNull().references(() => articles.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.readerId, t.articleId] }), index("reader_saves_reader_idx").on(t.readerId, t.createdAt)],
+);

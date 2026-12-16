@@ -147,6 +147,17 @@ removes the `anon` / `authenticated` grants, so the project's public API keys ca
 read nothing even if the auto-generated REST API is switched on. The application
 connects as the table owner and is unaffected. Re-run it after adding tables.
 
+### Reader profiles and leads
+
+Readers create a profile at `/profile` with a mobile number and password. They
+are stored in `readers` (with `reader_sessions` and `reader_saves`), separate
+from admin `users`, and every sign-up is listed in the admin panel under
+**Leads** (`/admin/leads`, with CSV export) for anyone who can manage users.
+
+Those tables come from `db/migrations/0001_readers.sql`. The Worker also creates
+them on first use from the same idempotent statements (`src/lib/reader-ddl.ts`),
+RLS included, so a deploy works before the migration has been run by hand.
+
 ### Backups
 
 Supabase takes daily backups on every paid plan (Point-in-Time Recovery is a

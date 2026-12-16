@@ -237,6 +237,30 @@ const fc = await db.select({ name: cities.name, districtSlug: districts.slug, st
   .where(eq(cities.isFeatured, true)).orderBy(asc(states.sortOrder), asc(cities.sortOrder));
 check("featured cities resolve full path", fc.length > 0 && !!fc[0].stateSlug, `(got ${fc.length})`);
 
+console.log("\n20. reader accounts and leads");
+const { readers, readerSaves, readerSessions } = schema;
+const { READER_DDL } = await import("../src/lib/reader-ddl.ts");
+await pg.exec(await read("db/migrations/0001_readers.sql"));
+// The Worker applies the same statements on first use; running them again must be harmless.
+for (const stmt of READER_DDL) await pg.exec(stmt);
+const rt = await pg.query(`select count(*)::int n from pg_tables where schemaname='public' and tablename in ('readers','reader_sessions','reader_saves') and rowsecurity`);
+check("reader tables created with RLS on", rt.rows[0].n === 3, `(got ${rt.rows[0].n})`);
+const rg = await pg.query(`select count(*)::int n from information_schema.role_table_grants where table_schema='public' and table_name like 'reader%' and grantee in ('anon','authenticated')`);
+check("no anon/authenticated grants on reader tables", rg.rows[0].n === 0, `(got ${rg.rows[0].n})`);
+const [rd] = await db.insert(readers).values({ phone: "9876543210", name: "पाठक", passwordHash: "x", signupIp: "1.2.3.4" }).returning();
+check("reader insert defaults topics/notify JSON", rd.topics === "[]" && rd.notify === "{}" && rd.createdAt > 1e12);
+const dup = await db.insert(readers).values({ phone: "9876543210", passwordHash: "y" }).onConflictDoNothing().returning({ id: readers.id });
+check("duplicate mobile number is refused", dup.length === 0, `(got ${dup.length})`);
+const [anyArt] = await db.select({ id: articles.id }).from(articles).limit(1);
+await db.insert(readerSessions).values({ id: "s".repeat(64), readerId: rd.id, expiresAt: Date.now() + 1000 });
+await db.insert(readerSaves).values({ readerId: rd.id, articleId: anyArt.id });
+await db.insert(readerSaves).values({ readerId: rd.id, articleId: anyArt.id }).onConflictDoNothing();
+const [sv] = await db.select({ n: sql`count(*)::int` }).from(readerSaves).where(eq(readerSaves.readerId, rd.id));
+check("a story saves once per reader", sv.n === 1, `(got ${sv.n})`);
+await db.delete(readers).where(eq(readers.id, rd.id));
+const [left] = await db.select({ n: sql`(select count(*) from reader_saves) + (select count(*) from reader_sessions)` }).from(readers).limit(1).then((r) => r.length ? r : [{ n: 0 }]);
+check("saves and sessions cascade on reader delete", Number(left.n) === 0, `(got ${left.n})`);
+
 await pg.close();
 console.log(failures === 0 ? "\nAll checks passed.\n" : `\n${failures} check(s) FAILED.\n`);
 process.exit(failures === 0 ? 0 : 1);

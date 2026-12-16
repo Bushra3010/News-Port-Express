@@ -36,6 +36,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ...(can(user, "pages.manage") ? [{ href: "/admin/pages", label: "Pages", icon: "▤" }] : []),
     ...(can(user, "users.manage") || can(user, "users.manage_all") || can(user, "settings.manage") || can(user, "audit.view") ? [{ group: "Administration" }] : []),
     ...(can(user, "users.manage") || can(user, "users.manage_all") ? [{ href: "/admin/users", label: "Users", icon: "☺" }] : []),
+    ...(can(user, "users.manage") || can(user, "users.manage_all") ? [{ href: "/admin/leads", label: "Leads", icon: "☎" }] : []),
     ...(can(user, "users.manage_all") ? [{ href: "/admin/roles", label: "Roles & Permissions", icon: "⚿" }] : []),
     ...(can(user, "settings.manage") ? [{ href: "/admin/settings", label: "Website Settings", icon: "⚙" }] : []),
     ...(can(user, "audit.view") ? [{ href: "/admin/audit", label: "Audit Log", icon: "⌚" }] : []),
